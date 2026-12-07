@@ -1,0 +1,2415 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ee4d2d" />
+    <meta
+      name="description"
+      content="Pencarian cepat link affiliate Shopee yang tersinkron otomatis dari Google Spreadsheet."
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Link Shopee" />
+    <title>Pencarian Link Affiliate Shopee</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="./icons/icon-192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./icons/apple-touch-icon.png"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --surface-muted: #f8fafc;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --text-muted: #64748b;
+        --primary: #ee4d2d;
+        --primary-hover: #d73d1f;
+        --primary-soft: #fff1ed;
+        --success: #16a34a;
+        --success-soft: #dcfce7;
+        --warning: #b45309;
+        --warning-soft: #fef3c7;
+        --danger: #dc2626;
+        --danger-hover: #b91c1c;
+        --danger-soft: #fee2e2;
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+        --radius: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          "Plus Jakarta Sans",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px 16px calc(64px + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #ee4d2d, #ff7337);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(238, 77, 45, 0.25);
+        flex-shrink: 0;
+      }
+
+      .brand-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .brand h1 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand p {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.15s ease;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-ghost:hover:not(:disabled) {
+        border-color: #cbd5e1;
+        background: var(--surface-muted);
+      }
+
+      .btn-ghost:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 13px;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--primary);
+        border: 1px solid var(--primary);
+        border-radius: 9px;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          transform 0.08s ease;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+        border-color: var(--primary-hover);
+      }
+
+      .btn-primary:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 15px;
+        font-family: inherit;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--danger);
+        border: 1px solid var(--danger);
+        border-radius: 9px;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: var(--danger-hover);
+        border-color: var(--danger-hover);
+      }
+
+      .btn-danger:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .btn-install {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--primary);
+        border: 1px solid var(--primary);
+        border-radius: 9px;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          transform 0.08s ease;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-install:hover {
+        background: var(--primary-hover);
+        border-color: var(--primary-hover);
+      }
+
+      .btn-install:active {
+        transform: scale(0.97);
+      }
+
+      .btn-install[hidden] {
+        display: none !important;
+      }
+
+      .spin {
+        animation: spin 0.9s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Search Card */
+      .search-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 16px;
+        position: sticky;
+        top: 12px;
+        z-index: 20;
+      }
+
+      .search-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 14px;
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 13px 84px 13px 42px;
+        font-family: inherit;
+        font-size: 0.98rem;
+        font-weight: 500;
+        color: var(--text);
+        background: var(--surface-muted);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        outline: none;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .search-input:focus {
+        background: var(--surface);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.14);
+      }
+
+      .search-input::placeholder {
+        color: #94a3b8;
+        font-weight: 400;
+      }
+
+      .search-right {
+        position: absolute;
+        right: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .kbd-hint {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 2px 6px;
+        user-select: none;
+      }
+
+      .btn-clear {
+        display: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        border: none;
+        background: #e2e8f0;
+        color: var(--text);
+        font-size: 1rem;
+        line-height: 1;
+        cursor: pointer;
+        place-items: center;
+      }
+
+      .btn-clear.visible {
+        display: grid;
+      }
+
+      .btn-clear:hover {
+        background: #cbd5e1;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #f1f5f9;
+      }
+
+      .filter-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .pill {
+        padding: 5px 11px;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .pill:hover {
+        color: var(--text);
+        border-color: #cbd5e1;
+      }
+
+      .pill.active {
+        background: var(--primary-soft);
+        color: var(--primary);
+        border-color: #fdbaaa;
+      }
+
+      .status-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .status-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #94a3b8;
+      }
+
+      .dot.online {
+        background: var(--success);
+      }
+      .dot.cache {
+        background: var(--warning);
+      }
+      .dot.error {
+        background: #dc2626;
+      }
+
+      /* Results List */
+      .results-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+      }
+
+      .list-header {
+        display: grid;
+        grid-template-columns: 48px 1fr 224px;
+        gap: 12px;
+        padding: 11px 16px;
+        background: var(--surface-muted);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .list-item {
+        display: grid;
+        grid-template-columns: 48px 1fr auto;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.12s ease;
+      }
+
+      .list-item:last-child {
+        border-bottom: none;
+      }
+
+      .list-item:hover {
+        background: #fafbfc;
+      }
+
+      .item-no {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-align: center;
+        background: var(--surface-muted);
+        border: 1px solid #eef2f6;
+        border-radius: 7px;
+        padding: 4px 0;
+      }
+
+      .item-info {
+        min-width: 0;
+      }
+
+      .item-name {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text);
+        word-break: break-word;
+      }
+
+      .item-name mark {
+        background: #fef08a;
+        color: #0f172a;
+        padding: 0 2px;
+        border-radius: 3px;
+      }
+
+      .item-link {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-decoration: none;
+      }
+
+      .item-link:hover {
+        color: var(--primary);
+        text-decoration: underline;
+      }
+
+      .item-link.empty {
+        color: #94a3b8;
+        font-style: italic;
+        pointer-events: none;
+      }
+
+      .item-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .btn-copy {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 112px;
+        padding: 8px 13px;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--primary);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          transform 0.08s ease;
+      }
+
+      .btn-copy:hover:not(:disabled) {
+        background: var(--primary-hover);
+      }
+
+      .btn-copy:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+
+      .btn-copy.copied {
+        background: var(--success);
+      }
+
+      .btn-copy:disabled {
+        background: #e2e8f0;
+        color: #94a3b8;
+        cursor: not-allowed;
+      }
+
+      .btn-open {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: all 0.15s ease;
+      }
+
+      .btn-open:hover {
+        color: var(--primary);
+        border-color: #fdbaaa;
+        background: var(--primary-soft);
+      }
+
+      .btn-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .btn-icon.btn-edit:hover {
+        color: #0284c7;
+        border-color: #bae6fd;
+        background: #f0f9ff;
+      }
+
+      .btn-icon.btn-delete:hover {
+        color: var(--danger);
+        border-color: #fecaca;
+        background: var(--danger-soft);
+      }
+
+      /* Setup Banner */
+      .setup-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        background: var(--warning-soft);
+        border: 1px solid #fde68a;
+        border-radius: var(--radius);
+        color: #78350f;
+        font-size: 0.84rem;
+      }
+
+      .setup-banner[hidden] {
+        display: none !important;
+      }
+
+      .setup-banner strong {
+        font-weight: 700;
+      }
+
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(2px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease;
+      }
+
+      .modal-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 480px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+        overflow: hidden;
+        transform: translateY(10px) scale(0.98);
+        transition: transform 0.18s ease;
+      }
+
+      .modal-backdrop.open .modal-card {
+        transform: translateY(0) scale(1);
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .modal-header h2 {
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      .modal-close {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+
+      .modal-close:hover {
+        background: var(--surface-muted);
+        color: var(--text);
+      }
+
+      .modal-body {
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .form-group label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        font-family: inherit;
+        font-size: 0.9rem;
+        color: var(--text);
+        background: var(--surface-muted);
+        border: 1.5px solid var(--border);
+        border-radius: 9px;
+        outline: none;
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      .form-control:focus {
+        background: var(--surface);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.14);
+      }
+
+      .form-hint {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+      }
+
+      .form-alert {
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        background: var(--danger-soft);
+        color: #991b1b;
+        border: 1px solid #fecaca;
+      }
+
+      .form-alert.success {
+        background: var(--success-soft);
+        color: #166534;
+        border-color: #bbf7d0;
+      }
+
+      .form-alert[hidden] {
+        display: none;
+      }
+
+      .modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 20px;
+        background: var(--surface-muted);
+        border-top: 1px solid var(--border);
+      }
+
+      .delete-preview {
+        padding: 12px;
+        border-radius: 9px;
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        font-size: 0.86rem;
+      }
+
+      .delete-preview strong {
+        display: block;
+        color: var(--text);
+        margin-bottom: 3px;
+        word-break: break-word;
+      }
+
+      .delete-preview span {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        word-break: break-all;
+      }
+
+      .setup-steps {
+        padding: 12px 14px;
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        line-height: 1.55;
+      }
+
+      .setup-steps ol {
+        padding-left: 18px;
+        margin-top: 4px;
+      }
+
+      /* Empty / Loading / Error States */
+      .state-box {
+        padding: 48px 20px;
+        text-align: center;
+        color: var(--text-muted);
+      }
+
+      .state-box h3 {
+        font-size: 1rem;
+        color: var(--text);
+        margin-bottom: 6px;
+      }
+
+      .state-box p {
+        font-size: 0.86rem;
+        max-width: 440px;
+        margin: 0 auto 14px;
+      }
+
+      .btn-retry {
+        padding: 9px 16px;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--primary);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: min(360px, calc(100vw - 32px));
+        padding: 12px 16px;
+        background: #0f172a;
+        color: #fff;
+        font-size: 0.84rem;
+        font-weight: 500;
+        border-radius: 10px;
+        box-shadow: var(--shadow-md);
+        opacity: 0;
+        transform: translateY(12px);
+        pointer-events: none;
+        transition:
+          opacity 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .toast-badge {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--success);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 640px) {
+        .container {
+          padding: 16px 12px 56px;
+        }
+
+        .list-header {
+          display: none;
+        }
+
+        .list-item {
+          grid-template-columns: 1fr;
+          gap: 10px;
+          padding: 14px;
+        }
+
+        .item-no {
+          display: none;
+        }
+
+        .item-actions {
+          width: 100%;
+        }
+
+        .btn-copy {
+          flex: 1;
+        }
+
+        .kbd-hint {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <img src="./icons/icon-192.png" alt="" width="42" height="42" />
+          </div>
+          <div>
+            <h1>Pencarian Link Shopee</h1>
+            <p>Sinkron otomatis dari Google Spreadsheet</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button
+            id="installBtn"
+            class="btn-install"
+            type="button"
+            hidden
+            title="Pasang sebagai aplikasi di perangkat Anda"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Install App
+          </button>
+          <button
+            id="addBtn"
+            class="btn-primary"
+            type="button"
+            title="Tambah produk baru ke Google Spreadsheet"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Tambah
+          </button>
+          <button
+            id="settingsBtn"
+            class="btn-ghost"
+            type="button"
+            title="Pengaturan koneksi Google Apps Script (kode.gs)"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
+            API
+          </button>
+          <a
+            class="btn-ghost"
+            href="https://docs.google.com/spreadsheets/d/11cAhK7eBbhXQv9j7NuJ3kPslas4lgYFeKZGo5oU7gG4/edit?gid=226446358#gid=226446358"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Buka Google Spreadsheet"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+              />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+            Buka Sheet
+          </a>
+          <button
+            id="refreshBtn"
+            class="btn-ghost"
+            type="button"
+            title="Muat ulang data terbaru dari spreadsheet"
+          >
+            <svg
+              id="refreshIcon"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path
+                d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"
+              />
+            </svg>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <div id="setupBanner" class="setup-banner" hidden>
+        <div>
+          <strong>Mode Read-Only:</strong> Hubungkan URL Web App
+          <code>kode.gs</code> agar fitur Tambah, Edit, dan Hapus aktif.
+        </div>
+        <button id="openSettingsFromBanner" class="btn-ghost" type="button">
+          Hubungkan Apps Script
+        </button>
+      </div>
+
+      <section class="search-card" aria-label="Pencarian produk">
+        <div class="search-input-wrap">
+          <svg
+            class="search-icon"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Cari nama produk... (contoh: poco x8, samsung a36, tws, kabel)"
+            autocomplete="off"
+            autofocus
+          />
+          <div class="search-right">
+            <button
+              id="clearBtn"
+              class="btn-clear"
+              type="button"
+              aria-label="Hapus pencarian"
+            >
+              &times;
+            </button>
+            <span class="kbd-hint" title="Tekan / untuk fokus">/</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div
+            class="filter-pills"
+            role="group"
+            aria-label="Filter ketersediaan link"
+          >
+            <button class="pill active" type="button" data-filter="all">
+              Semua (<span id="countAll">0</span>)
+            </button>
+            <button class="pill" type="button" data-filter="has-link">
+              Ada Link (<span id="countHasLink">0</span>)
+            </button>
+            <button class="pill" type="button" data-filter="no-link">
+              Belum Ada Link (<span id="countNoLink">0</span>)
+            </button>
+          </div>
+
+          <div class="status-meta">
+            <span id="resultCount">Menampilkan 0 produk</span>
+            <span class="status-dot">
+              <span id="statusDot" class="dot"></span>
+              <span id="statusText">Memuat...</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <main class="results-card">
+        <div class="list-header">
+          <div style="text-align: center">No</div>
+          <div>Nama Produk &amp; Link Shopee</div>
+          <div style="text-align: right">Aksi</div>
+        </div>
+        <div id="resultsBody">
+          <div class="state-box">
+            <h3>Mengambil data dari Google Spreadsheet...</h3>
+            <p>Mohon tunggu sebentar.</p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal Tambah / Edit Produk -->
+    <div
+      id="productModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="productModalTitle"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="productModalTitle">Tambah Produk</h2>
+          <button
+            class="modal-close"
+            type="button"
+            data-close-modal="productModal"
+            aria-label="Tutup"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="productForm">
+          <div class="modal-body">
+            <div id="productFormAlert" class="form-alert" hidden></div>
+
+            <div class="form-group">
+              <label for="fieldNo">No (Opsional)</label>
+              <input
+                id="fieldNo"
+                class="form-control"
+                type="text"
+                placeholder="Otomatis jika dikosongkan"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="fieldName"
+                >Nama Produk <span style="color: var(--danger)">*</span></label
+              >
+              <input
+                id="fieldName"
+                class="form-control"
+                type="text"
+                placeholder="Contoh: Poco X8 Pro 5G"
+                required
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="fieldLink">Link Affiliate Shopee</label>
+              <input
+                id="fieldLink"
+                class="form-control"
+                type="url"
+                placeholder="https://s.shopee.co.id/..."
+                autocomplete="off"
+              />
+              <span class="form-hint"
+                >Boleh dikosongkan jika link belum tersedia.</span
+              >
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              class="btn-ghost"
+              type="button"
+              data-close-modal="productModal"
+            >
+              Batal
+            </button>
+            <button id="productSubmitBtn" class="btn-primary" type="submit">
+              Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus -->
+    <div
+      id="deleteModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deleteModalTitle"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="deleteModalTitle">Hapus Produk</h2>
+          <button
+            class="modal-close"
+            type="button"
+            data-close-modal="deleteModal"
+            aria-label="Tutup"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="deleteAlert" class="form-alert" hidden></div>
+          <p style="font-size: 0.9rem; color: var(--text-muted)">
+            Produk berikut akan dihapus permanen dari Google Spreadsheet:
+          </p>
+          <div class="delete-preview">
+            <strong id="deleteTargetName">-</strong>
+            <span id="deleteTargetLink">-</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn-ghost"
+            type="button"
+            data-close-modal="deleteModal"
+          >
+            Batal
+          </button>
+          <button id="confirmDeleteBtn" class="btn-danger" type="button">
+            Ya, Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Pengaturan Apps Script -->
+    <div
+      id="settingsModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settingsModalTitle"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settingsModalTitle">Koneksi Google Apps Script (kode.gs)</h2>
+          <button
+            class="modal-close"
+            type="button"
+            data-close-modal="settingsModal"
+            aria-label="Tutup"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="settingsForm">
+          <div class="modal-body">
+            <div id="settingsAlert" class="form-alert" hidden></div>
+
+            <div class="form-group">
+              <label for="fieldApiUrl">URL Web App Apps Script</label>
+              <input
+                id="fieldApiUrl"
+                class="form-control"
+                type="url"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                autocomplete="off"
+              />
+              <span class="form-hint"
+                >URL berakhiran <code>/exec</code> hasil deploy
+                <code>kode.gs</code>.</span
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="fieldApiToken">API Token (Opsional)</label>
+              <input
+                id="fieldApiToken"
+                class="form-control"
+                type="password"
+                placeholder="Kosongkan jika API_TOKEN di kode.gs kosong"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="setup-steps">
+              <strong>Cara mendapatkan URL Web App:</strong>
+              <ol>
+                <li>
+                  Buka Google Spreadsheet &rarr;
+                  <strong>Ekstensi</strong> &rarr; <strong>Apps Script</strong>.
+                </li>
+                <li>
+                  Tempel isi file <code>kode.gs</code> ke editor lalu simpan.
+                </li>
+                <li>
+                  Klik <strong>Terapkan</strong> &rarr;
+                  <strong>Deployment baru</strong> &rarr; pilih
+                  <strong>Aplikasi web</strong>.
+                </li>
+                <li>
+                  Set akses ke <strong>Siapa saja (Anyone)</strong>, deploy,
+                  lalu salin URL <code>/exec</code> ke sini.
+                </li>
+              </ol>
+            </div>
+          </div>
+          <div class="modal-footer" style="justify-content: space-between">
+            <button id="testApiBtn" class="btn-ghost" type="button">
+              Test Koneksi
+            </button>
+            <div style="display: flex; gap: 8px">
+              <button id="resetApiBtn" class="btn-ghost" type="button">
+                Reset
+              </button>
+              <button id="saveApiBtn" class="btn-primary" type="submit">
+                Simpan
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      <span class="toast-badge">
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#fff"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+      <span id="toastMessage">Link berhasil disalin!</span>
+    </div>
+
+    <script>
+      const SHEET_ID = "11cAhK7eBbhXQv9j7NuJ3kPslas4lgYFeKZGo5oU7gG4";
+      const SHEET_GID = "226446358";
+      const CACHE_KEY = `shopee_affiliate_cache_${SHEET_ID}_${SHEET_GID}`;
+      const APPS_SCRIPT_CONFIG_KEY = `shopee_affiliate_gas_config_${SHEET_ID}_${SHEET_GID}`;
+
+      // Opsional: Tempel langsung URL Web App (/exec) dari deployment kode.gs di sini
+      // agar langsung aktif untuk semua pengguna tanpa perlu input di menu API.
+      const DEFAULT_APPS_SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbxG3shCP9OhXBQeR6CaPujbsfAQvUxUC_NdJMo5qGQq_PfEi3dkXbCcr4W6JeaIlBW3kA/exec";
+      const DEFAULT_API_TOKEN = "";
+
+      const searchInput = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearBtn");
+      const installBtn = document.getElementById("installBtn");
+      const addBtn = document.getElementById("addBtn");
+      const settingsBtn = document.getElementById("settingsBtn");
+      const setupBanner = document.getElementById("setupBanner");
+      const openSettingsFromBanner = document.getElementById(
+        "openSettingsFromBanner",
+      );
+      const refreshBtn = document.getElementById("refreshBtn");
+      const refreshIcon = document.getElementById("refreshIcon");
+      const resultsBody = document.getElementById("resultsBody");
+      const resultCount = document.getElementById("resultCount");
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const countAll = document.getElementById("countAll");
+      const countHasLink = document.getElementById("countHasLink");
+      const countNoLink = document.getElementById("countNoLink");
+      const toast = document.getElementById("toast");
+      const toastMessage = document.getElementById("toastMessage");
+
+      // Modals
+      const productModal = document.getElementById("productModal");
+      const productModalTitle = document.getElementById("productModalTitle");
+      const productForm = document.getElementById("productForm");
+      const productFormAlert = document.getElementById("productFormAlert");
+      const fieldNo = document.getElementById("fieldNo");
+      const fieldName = document.getElementById("fieldName");
+      const fieldLink = document.getElementById("fieldLink");
+      const productSubmitBtn = document.getElementById("productSubmitBtn");
+
+      const deleteModal = document.getElementById("deleteModal");
+      const deleteAlert = document.getElementById("deleteAlert");
+      const deleteTargetName = document.getElementById("deleteTargetName");
+      const deleteTargetLink = document.getElementById("deleteTargetLink");
+      const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+
+      const settingsModal = document.getElementById("settingsModal");
+      const settingsForm = document.getElementById("settingsForm");
+      const settingsAlert = document.getElementById("settingsAlert");
+      const fieldApiUrl = document.getElementById("fieldApiUrl");
+      const fieldApiToken = document.getElementById("fieldApiToken");
+      const testApiBtn = document.getElementById("testApiBtn");
+      const resetApiBtn = document.getElementById("resetApiBtn");
+      const saveApiBtn = document.getElementById("saveApiBtn");
+
+      let allItems = [];
+      let currentFilter = "all";
+      let toastTimer = null;
+      let deferredInstallPrompt = null;
+      let editingItem = null;
+      let deletingItem = null;
+      let isSubmitting = false;
+
+      function getApiConfig() {
+        try {
+          const saved = JSON.parse(
+            localStorage.getItem(APPS_SCRIPT_CONFIG_KEY) || "{}",
+          );
+          return {
+            url: String(saved.url || DEFAULT_APPS_SCRIPT_URL || "").trim(),
+            token: String(saved.token || DEFAULT_API_TOKEN || "").trim(),
+          };
+        } catch (_) {
+          return {
+            url: String(DEFAULT_APPS_SCRIPT_URL || "").trim(),
+            token: String(DEFAULT_API_TOKEN || "").trim(),
+          };
+        }
+      }
+
+      function updateSetupBanner() {
+        const { url } = getApiConfig();
+        setupBanner.hidden = Boolean(url);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function normalizeLink(raw) {
+        const link = (raw || "").trim();
+        if (!link || link === "-") return "";
+        if (/^https?:\/\//i.test(link)) return link;
+        if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(link)) return "https://" + link;
+        return "";
+      }
+
+      // RFC-4180 CSV parser
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ",") {
+              row.push(field);
+              field = "";
+            } else if (ch === "\r" && next === "\n") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+              i++;
+            } else if (ch === "\n" || ch === "\r") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+            } else {
+              field += ch;
+            }
+          }
+        }
+
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+
+        return rows;
+      }
+
+      function rowsToItems(rows) {
+        if (!rows || rows.length === 0) return [];
+
+        const header = rows[0].map((c) =>
+          String(c || "")
+            .trim()
+            .toLowerCase(),
+        );
+        let nameIdx = header.findIndex((h) => h.includes("nama"));
+        let linkIdx = header.findIndex((h) => h.includes("link"));
+        let noIdx = header.findIndex((h) => h === "no" || h.startsWith("no"));
+
+        if (nameIdx === -1) nameIdx = 1;
+        if (linkIdx === -1) linkIdx = 2;
+        if (noIdx === -1) noIdx = 0;
+
+        const startRow = header.some(
+          (h) => h.includes("nama") || h.includes("link"),
+        )
+          ? 1
+          : 0;
+        const items = [];
+
+        for (let i = startRow; i < rows.length; i++) {
+          const cols = rows[i];
+          if (!cols) continue;
+
+          const name = String(cols[nameIdx] || "").trim();
+          const link = normalizeLink(cols[linkIdx]);
+          const rawNo = String(cols[noIdx] || "").trim();
+
+          if (!name && !link) continue;
+
+          items.push({
+            id: items.length + 1,
+            rowIndex: i + 1,
+            no: rawNo || String(items.length + 1),
+            name: name || "(Tanpa Nama)",
+            nameLower: (name || "(Tanpa Nama)").toLowerCase(),
+            link,
+          });
+        }
+
+        return items;
+      }
+
+      function normalizeApiItems(rawItems) {
+        if (!Array.isArray(rawItems)) return [];
+        return rawItems.map((item, idx) => {
+          const name = String(item.name || "").trim() || "(Tanpa Nama)";
+          const rowIndex = Number(item.rowIndex) || idx + 2;
+          return {
+            id: rowIndex,
+            rowIndex,
+            no: String(item.no || idx + 1).trim(),
+            name,
+            nameLower: name.toLowerCase(),
+            link: normalizeLink(item.link),
+          };
+        });
+      }
+
+      async function fetchFromAppsScript() {
+        const { url, token } = getApiConfig();
+        if (!url) throw new Error("URL Apps Script belum diatur");
+
+        const query = new URLSearchParams({
+          action: "read",
+          _t: String(Date.now()),
+        });
+        if (token) query.set("token", token);
+
+        const separator = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${separator}${query.toString()}`, {
+          method: "GET",
+          redirect: "follow",
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error(
+            (json && json.error) || "Respons Apps Script tidak valid",
+          );
+        }
+        return normalizeApiItems(json.items);
+      }
+
+      async function postToAppsScript(payload) {
+        const { url, token } = getApiConfig();
+        if (!url) {
+          throw new Error("URL Web App Apps Script (kode.gs) belum diatur.");
+        }
+
+        const bodyPayload = token ? { ...payload, token } : payload;
+        const res = await fetch(url, {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8",
+          },
+          body: JSON.stringify(bodyPayload),
+        });
+
+        if (!res.ok) {
+          throw new Error(`Server mengembalikan HTTP ${res.status}`);
+        }
+
+        const json = await res.json();
+        if (!json || !json.ok) {
+          throw new Error(
+            (json && json.error) || "Operasi gagal diproses oleh Apps Script",
+          );
+        }
+        return json;
+      }
+
+      async function fetchViaCSV() {
+        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        const items = rowsToItems(rows);
+        if (items.length === 0) throw new Error("Data spreadsheet kosong");
+        return items;
+      }
+
+      function fetchViaJSONP() {
+        return new Promise((resolve, reject) => {
+          const callbackName = `gvizCallback_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+          const script = document.createElement("script");
+          const timeout = setTimeout(() => {
+            cleanup();
+            reject(new Error("Timeout mengambil data JSONP"));
+          }, 12000);
+
+          function cleanup() {
+            clearTimeout(timeout);
+            delete window[callbackName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[callbackName] = (response) => {
+            cleanup();
+            try {
+              if (!response || response.status !== "ok" || !response.table) {
+                throw new Error("Format respons Google Sheets tidak valid");
+              }
+              const cols = response.table.cols || [];
+              const headerRow = cols.map((c) => c.label || "");
+              const dataRows = (response.table.rows || []).map((r) =>
+                (r.c || []).map((cell) =>
+                  cell && cell.v !== null && cell.v !== undefined
+                    ? String(cell.v)
+                    : "",
+                ),
+              );
+              const items = rowsToItems([headerRow, ...dataRows]);
+              if (items.length === 0)
+                throw new Error("Data spreadsheet kosong");
+              resolve(items);
+            } catch (err) {
+              reject(err);
+            }
+          };
+
+          script.onerror = () => {
+            cleanup();
+            reject(new Error("Gagal memuat skrip Google Sheets"));
+          };
+
+          script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=${SHEET_GID}&tqx=responseHandler:${callbackName}&_t=${Date.now()}`;
+          document.body.appendChild(script);
+        });
+      }
+
+      function setStatus(type, text) {
+        statusDot.className = "dot " + type;
+        statusText.textContent = text;
+      }
+
+      function updateCounters() {
+        const hasLinkCount = allItems.filter((item) => item.link).length;
+        const noLinkCount = allItems.length - hasLinkCount;
+        countAll.textContent = allItems.length;
+        countHasLink.textContent = hasLinkCount;
+        countNoLink.textContent = noLinkCount;
+      }
+
+      function highlightText(text, tokens) {
+        if (!tokens.length) return escapeHtml(text);
+        const uniqueSorted = [...new Set(tokens)].sort(
+          (a, b) => b.length - a.length,
+        );
+        const pattern = new RegExp(
+          `(${uniqueSorted.map(escapeRegex).join("|")})`,
+          "gi",
+        );
+        return text
+          .split(pattern)
+          .map((part) =>
+            uniqueSorted.some((t) => part.toLowerCase() === t)
+              ? `<mark>${escapeHtml(part)}</mark>`
+              : escapeHtml(part),
+          )
+          .join("");
+      }
+
+      function getFilteredItems() {
+        const query = searchInput.value.trim().toLowerCase();
+        const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
+
+        const filtered = allItems.filter((item) => {
+          if (currentFilter === "has-link" && !item.link) return false;
+          if (currentFilter === "no-link" && item.link) return false;
+          if (tokens.length === 0) return true;
+          return tokens.every((token) => item.nameLower.includes(token));
+        });
+
+        return { filtered, tokens };
+      }
+
+      function render() {
+        const { filtered, tokens } = getFilteredItems();
+        clearBtn.classList.toggle("visible", searchInput.value.length > 0);
+        resultCount.textContent = `Menampilkan ${filtered.length} dari ${allItems.length} produk`;
+
+        if (allItems.length === 0) {
+          resultsBody.innerHTML = `
+          <div class="state-box">
+            <h3>Belum ada data produk</h3>
+            <p>Spreadsheet masih kosong. Klik tombol Tambah untuk memasukkan produk affiliate pertama.</p>
+            <button class="btn-primary" type="button" onclick="openAddModal()">+ Tambah Produk</button>
+          </div>
+        `;
+          return;
+        }
+
+        if (filtered.length === 0) {
+          resultsBody.innerHTML = `
+          <div class="state-box">
+            <h3>Produk tidak ditemukan</h3>
+            <p>Tidak ada nama produk yang cocok dengan kata kunci "<strong>${escapeHtml(searchInput.value)}</strong>".</p>
+            <button class="btn-ghost" type="button" onclick="resetSearch()">Reset Pencarian</button>
+          </div>
+        `;
+          return;
+        }
+
+        const html = filtered
+          .map((item) => {
+            const highlightedName = highlightText(item.name, tokens);
+            const hasLink = Boolean(item.link);
+
+            return `
+            <div class="list-item">
+              <div class="item-no" title="Baris Sheet #${escapeHtml(item.rowIndex)}">${escapeHtml(item.no)}</div>
+              <div class="item-info">
+                <div class="item-name">${highlightedName}</div>
+                ${
+                  hasLink
+                    ? `<a class="item-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.link)}</a>`
+                    : `<span class="item-link empty">Link Shopee belum tersedia</span>`
+                }
+              </div>
+              <div class="item-actions">
+                <button
+                  class="btn-copy"
+                  type="button"
+                  data-id="${item.id}"
+                  ${hasLink ? "" : "disabled"}
+                  title="${hasLink ? "Salin link Shopee" : "Link belum tersedia"}"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <span>${hasLink ? "Copy Link" : "Kosong"}</span>
+                </button>
+                ${
+                  hasLink
+                    ? `<a class="btn-open" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" title="Buka link di tab baru" aria-label="Buka ${escapeHtml(item.name)}">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                          <polyline points="15 3 21 3 21 9"/>
+                          <line x1="10" y1="14" x2="21" y2="3"/>
+                        </svg>
+                      </a>`
+                    : ""
+                }
+                <button
+                  class="btn-icon btn-edit"
+                  type="button"
+                  data-id="${item.id}"
+                  title="Edit produk"
+                  aria-label="Edit ${escapeHtml(item.name)}"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                </button>
+                <button
+                  class="btn-icon btn-delete"
+                  type="button"
+                  data-id="${item.id}"
+                  title="Hapus produk"
+                  aria-label="Hapus ${escapeHtml(item.name)}"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    <line x1="10" y1="11" x2="10" y2="17"/>
+                    <line x1="14" y1="11" x2="14" y2="17"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+          })
+          .join("");
+
+        resultsBody.innerHTML = html;
+      }
+
+      async function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {
+            // fallback below
+          }
+        }
+
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.top = "-9999px";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(textarea);
+        return ok;
+      }
+
+      function showToast(message) {
+        toastMessage.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2200);
+      }
+
+      function resetSearch() {
+        searchInput.value = "";
+        currentFilter = "all";
+        document.querySelectorAll(".pill").forEach((p) => {
+          p.classList.toggle("active", p.dataset.filter === "all");
+        });
+        render();
+        searchInput.focus();
+      }
+
+      function applyItemsState(items, sourceLabel = "Live") {
+        allItems = items;
+        try {
+          localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify({ savedAt: Date.now(), items }),
+          );
+        } catch (_) {
+          // ignore storage quota errors
+        }
+        const timeStr = new Date().toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        setStatus("online", `${sourceLabel} (${timeStr})`);
+        updateCounters();
+        render();
+      }
+
+      function showAlert(el, message, isSuccess = false) {
+        el.textContent = message;
+        el.classList.toggle("success", isSuccess);
+        el.hidden = false;
+      }
+
+      function hideAlert(el) {
+        el.hidden = true;
+        el.textContent = "";
+        el.classList.remove("success");
+      }
+
+      function openModal(modal) {
+        modal.classList.add("open");
+      }
+
+      function closeModal(modal) {
+        modal.classList.remove("open");
+      }
+
+      function hasOpenModal() {
+        return document.querySelector(".modal-backdrop.open") !== null;
+      }
+
+      function ensureApiConfigured() {
+        const { url } = getApiConfig();
+        if (url) return true;
+        openSettingsModal(
+          "Tempel URL Web App Apps Script (kode.gs) terlebih dahulu untuk mengaktifkan fitur Tambah, Edit, dan Hapus.",
+        );
+        return false;
+      }
+
+      function openAddModal() {
+        if (!ensureApiConfigured()) return;
+        editingItem = null;
+        productModalTitle.textContent = "Tambah Produk";
+        productSubmitBtn.textContent = "Simpan Produk";
+        fieldNo.value = "";
+        fieldName.value = "";
+        fieldLink.value = "";
+        hideAlert(productFormAlert);
+        openModal(productModal);
+        setTimeout(() => fieldName.focus(), 40);
+      }
+
+      function openEditModal(item) {
+        if (!ensureApiConfigured()) return;
+        editingItem = item;
+        productModalTitle.textContent = "Edit Produk";
+        productSubmitBtn.textContent = "Simpan Perubahan";
+        fieldNo.value = item.no || "";
+        fieldName.value = item.name === "(Tanpa Nama)" ? "" : item.name;
+        fieldLink.value = item.link || "";
+        hideAlert(productFormAlert);
+        openModal(productModal);
+        setTimeout(() => fieldName.focus(), 40);
+      }
+
+      function openDeleteModal(item) {
+        if (!ensureApiConfigured()) return;
+        deletingItem = item;
+        deleteTargetName.textContent = item.name;
+        deleteTargetLink.textContent = item.link || "(Belum ada link Shopee)";
+        hideAlert(deleteAlert);
+        openModal(deleteModal);
+      }
+
+      function openSettingsModal(noticeMessage = "") {
+        const { url, token } = getApiConfig();
+        fieldApiUrl.value = url;
+        fieldApiToken.value = token;
+        if (noticeMessage) {
+          showAlert(settingsAlert, noticeMessage, false);
+        } else {
+          hideAlert(settingsAlert);
+        }
+        openModal(settingsModal);
+        setTimeout(() => fieldApiUrl.focus(), 40);
+      }
+
+      async function loadData() {
+        refreshBtn.disabled = true;
+        refreshIcon.classList.add("spin");
+        setStatus("", "Menyinkronkan...");
+        updateSetupBanner();
+
+        const { url } = getApiConfig();
+
+        try {
+          let items;
+          let label = "Live";
+
+          if (url) {
+            items = await fetchFromAppsScript();
+            label = "API Live";
+          } else {
+            try {
+              items = await fetchViaCSV();
+            } catch (_) {
+              items = await fetchViaJSONP();
+            }
+          }
+
+          applyItemsState(items, label);
+        } catch (err) {
+          let loadedFromCache = false;
+          try {
+            const cached = JSON.parse(
+              localStorage.getItem(CACHE_KEY) || "null",
+            );
+            if (
+              cached &&
+              Array.isArray(cached.items) &&
+              cached.items.length > 0
+            ) {
+              allItems = cached.items;
+              loadedFromCache = true;
+              setStatus("cache", "Mode Offline (Cache)");
+              updateCounters();
+              render();
+            }
+          } catch (_) {
+            // ignore cache parse errors
+          }
+
+          if (!loadedFromCache) {
+            setStatus("error", "Gagal memuat");
+            resultsBody.innerHTML = `
+            <div class="state-box">
+              <h3>Gagal mengambil data spreadsheet</h3>
+              <p>Pastikan koneksi internet aktif, URL Apps Script benar (jika dipakai), atau Google Spreadsheet berstatus publik. Detail: ${escapeHtml(err.message)}</p>
+              <button class="btn-retry" type="button" onclick="loadData()">Coba Lagi</button>
+            </div>
+          `;
+          }
+        } finally {
+          refreshBtn.disabled = false;
+          refreshIcon.classList.remove("spin");
+        }
+      }
+
+      // Event Listeners
+      searchInput.addEventListener("input", render);
+
+      clearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        render();
+        searchInput.focus();
+      });
+
+      refreshBtn.addEventListener("click", loadData);
+      addBtn.addEventListener("click", openAddModal);
+      settingsBtn.addEventListener("click", () => openSettingsModal());
+      openSettingsFromBanner.addEventListener("click", () =>
+        openSettingsModal(),
+      );
+
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isSubmitting) return;
+          const target = document.getElementById(btn.dataset.closeModal);
+          if (target) closeModal(target);
+        });
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (isSubmitting) return;
+          if (e.target === backdrop) closeModal(backdrop);
+        });
+      });
+
+      productForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+
+        const name = fieldName.value.trim();
+        const rawLink = fieldLink.value.trim();
+        const no = fieldNo.value.trim();
+
+        if (!name) {
+          showAlert(productFormAlert, "Nama produk wajib diisi.");
+          fieldName.focus();
+          return;
+        }
+
+        isSubmitting = true;
+        productSubmitBtn.disabled = true;
+        const originalBtnText = productSubmitBtn.textContent;
+        productSubmitBtn.textContent = "Menyimpan...";
+        hideAlert(productFormAlert);
+
+        try {
+          const isEdit = Boolean(editingItem);
+          const payload = isEdit
+            ? {
+                action: "update",
+                rowIndex: editingItem.rowIndex,
+                originalName: editingItem.name,
+                no,
+                name,
+                link: rawLink,
+              }
+            : {
+                action: "create",
+                no,
+                name,
+                link: rawLink,
+              };
+
+          const res = await postToAppsScript(payload);
+          if (Array.isArray(res.items)) {
+            applyItemsState(normalizeApiItems(res.items), "API Live");
+          } else {
+            await loadData();
+          }
+
+          closeModal(productModal);
+          showToast(
+            res.message ||
+              (isEdit
+                ? "Produk berhasil diperbarui"
+                : "Produk berhasil ditambahkan"),
+          );
+        } catch (err) {
+          showAlert(
+            productFormAlert,
+            err.message || "Gagal menyimpan data ke Apps Script.",
+          );
+        } finally {
+          isSubmitting = false;
+          productSubmitBtn.disabled = false;
+          productSubmitBtn.textContent = originalBtnText;
+        }
+      });
+
+      confirmDeleteBtn.addEventListener("click", async () => {
+        if (isSubmitting || !deletingItem) return;
+
+        isSubmitting = true;
+        confirmDeleteBtn.disabled = true;
+        confirmDeleteBtn.textContent = "Menghapus...";
+        hideAlert(deleteAlert);
+
+        try {
+          const res = await postToAppsScript({
+            action: "delete",
+            rowIndex: deletingItem.rowIndex,
+            originalName: deletingItem.name,
+          });
+
+          if (Array.isArray(res.items)) {
+            applyItemsState(normalizeApiItems(res.items), "API Live");
+          } else {
+            await loadData();
+          }
+
+          closeModal(deleteModal);
+          showToast(res.message || "Produk berhasil dihapus");
+          deletingItem = null;
+        } catch (err) {
+          showAlert(deleteAlert, err.message || "Gagal menghapus data.");
+        } finally {
+          isSubmitting = false;
+          confirmDeleteBtn.disabled = false;
+          confirmDeleteBtn.textContent = "Ya, Hapus";
+        }
+      });
+
+      testApiBtn.addEventListener("click", async () => {
+        const url = fieldApiUrl.value.trim();
+        const token = fieldApiToken.value.trim();
+        if (!url) {
+          showAlert(
+            settingsAlert,
+            "Masukkan URL Web App Apps Script terlebih dahulu.",
+          );
+          return;
+        }
+
+        testApiBtn.disabled = true;
+        testApiBtn.textContent = "Menguji...";
+        hideAlert(settingsAlert);
+
+        try {
+          const query = new URLSearchParams({
+            action: "ping",
+            _t: String(Date.now()),
+          });
+          if (token) query.set("token", token);
+          const separator = url.includes("?") ? "&" : "?";
+          const res = await fetch(`${url}${separator}${query.toString()}`, {
+            method: "GET",
+            redirect: "follow",
+            cache: "no-store",
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (!json || !json.ok) {
+            throw new Error((json && json.error) || "Respons tidak valid");
+          }
+          showAlert(
+            settingsAlert,
+            json.message || "Koneksi ke kode.gs berhasil!",
+            true,
+          );
+        } catch (err) {
+          showAlert(settingsAlert, `Koneksi gagal: ${err.message}`);
+        } finally {
+          testApiBtn.disabled = false;
+          testApiBtn.textContent = "Test Koneksi";
+        }
+      });
+
+      resetApiBtn.addEventListener("click", () => {
+        localStorage.removeItem(APPS_SCRIPT_CONFIG_KEY);
+        fieldApiUrl.value = DEFAULT_APPS_SCRIPT_URL;
+        fieldApiToken.value = DEFAULT_API_TOKEN;
+        updateSetupBanner();
+        showAlert(settingsAlert, "Pengaturan URL dihapus dari browser.", true);
+        loadData();
+      });
+
+      settingsForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = fieldApiUrl.value.trim();
+        const token = fieldApiToken.value.trim();
+
+        if (url && !/^https:\/\/script\.google\.com\//i.test(url)) {
+          showAlert(
+            settingsAlert,
+            "URL Web App Apps Script harus diawali https://script.google.com/...",
+          );
+          return;
+        }
+
+        try {
+          localStorage.setItem(
+            APPS_SCRIPT_CONFIG_KEY,
+            JSON.stringify({ url, token }),
+          );
+        } catch (_) {
+          showAlert(settingsAlert, "Gagal menyimpan pengaturan di browser.");
+          return;
+        }
+
+        updateSetupBanner();
+        closeModal(settingsModal);
+        showToast(
+          url
+            ? "Koneksi Apps Script disimpan"
+            : "Koneksi Apps Script dikosongkan",
+        );
+        await loadData();
+      });
+
+      document.querySelectorAll(".pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentFilter = btn.dataset.filter;
+          document
+            .querySelectorAll(".pill")
+            .forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          render();
+        });
+      });
+
+      resultsBody.addEventListener("click", async (e) => {
+        const editBtn = e.target.closest(".btn-edit");
+        if (editBtn) {
+          const id = Number(editBtn.dataset.id);
+          const item = allItems.find((x) => x.id === id);
+          if (item) openEditModal(item);
+          return;
+        }
+
+        const deleteBtn = e.target.closest(".btn-delete");
+        if (deleteBtn) {
+          const id = Number(deleteBtn.dataset.id);
+          const item = allItems.find((x) => x.id === id);
+          if (item) openDeleteModal(item);
+          return;
+        }
+
+        const btn = e.target.closest(".btn-copy");
+        if (!btn || btn.disabled) return;
+
+        const id = Number(btn.dataset.id);
+        const item = allItems.find((x) => x.id === id);
+        if (!item || !item.link) return;
+
+        const copied = await copyToClipboard(item.link);
+        if (!copied) {
+          showToast("Gagal menyalin otomatis. Silakan salin manual.");
+          return;
+        }
+
+        const label = btn.querySelector("span");
+        const prevText = label.textContent;
+        btn.classList.add("copied");
+        label.textContent = "Tersalin ✓";
+        showToast(`Link "${item.name}" disalin`);
+
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          label.textContent = prevText;
+        }, 1600);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (hasOpenModal() && !isSubmitting) {
+            document
+              .querySelectorAll(".modal-backdrop.open")
+              .forEach(closeModal);
+            return;
+          }
+          if (document.activeElement === searchInput && searchInput.value) {
+            searchInput.value = "";
+            render();
+          }
+          return;
+        }
+
+        const activeTag = document.activeElement
+          ? document.activeElement.tagName
+          : "";
+        const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
+        if (e.key === "/" && !hasOpenModal() && !isTyping) {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+      });
+
+      // PWA Install & Service Worker
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.hidden = false;
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (outcome === "accepted") {
+          installBtn.hidden = true;
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        installBtn.hidden = true;
+        showToast("Aplikasi berhasil dipasang!");
+      });
+
+      if (
+        "serviceWorker" in navigator &&
+        location.protocol.startsWith("http")
+      ) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {
+            // Abaikan jika gagal mendaftar service worker
+          });
+        });
+      }
+
+      // Init
+      updateSetupBanner();
+      loadData();
+    </script>
+  </body>
+</html>
