@@ -447,7 +447,7 @@
 
       .list-header {
         display: grid;
-        grid-template-columns: 48px 1fr 224px;
+        grid-template-columns: 48px 1fr 372px;
         gap: 12px;
         padding: 11px 16px;
         background: var(--surface-muted);
@@ -571,6 +571,65 @@
         background: #e2e8f0;
         color: #94a3b8;
         cursor: not-allowed;
+      }
+
+      .item-ket {
+        margin-top: 4px;
+        font-size: 0.8rem;
+        line-height: 1.4;
+        color: var(--text-muted);
+        white-space: pre-line;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .btn-copy-ket {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 120px;
+        padding: 8px 13px;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--primary);
+        background: var(--primary-soft);
+        border: 1px solid #fdbaaa;
+        border-radius: 8px;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          transform 0.08s ease;
+      }
+
+      .btn-copy-ket:hover:not(:disabled) {
+        background: #ffe4dc;
+      }
+
+      .btn-copy-ket:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+
+      .btn-copy-ket.copied {
+        background: var(--success);
+        border-color: var(--success);
+        color: #fff;
+      }
+
+      .btn-copy-ket:disabled {
+        background: #f1f5f9;
+        border-color: var(--border);
+        color: #94a3b8;
+        cursor: not-allowed;
+      }
+
+      textarea.form-control {
+        resize: vertical;
+        min-height: 90px;
+        line-height: 1.5;
       }
 
       .btn-open {
@@ -916,9 +975,11 @@
 
         .item-actions {
           width: 100%;
+          flex-wrap: wrap;
         }
 
-        .btn-copy {
+        .btn-copy,
+        .btn-copy-ket {
           flex: 1;
         }
 
@@ -1139,7 +1200,7 @@
       <main class="results-card">
         <div class="list-header">
           <div style="text-align: center">No</div>
-          <div>Nama Produk &amp; Link Shopee</div>
+          <div>Nama Produk, Link Shopee &amp; Keterangan</div>
           <div style="text-align: right">Aksi</div>
         </div>
         <div id="resultsBody">
@@ -1211,6 +1272,19 @@
               />
               <span class="form-hint"
                 >Boleh dikosongkan jika link belum tersedia.</span
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="fieldKeterangan">Keterangan</label>
+              <textarea
+                id="fieldKeterangan"
+                class="form-control"
+                rows="4"
+                placeholder="Contoh: Spesifikasi, catatan, atau teks promosi produk"
+              ></textarea>
+              <span class="form-hint"
+                >Opsional. Bisa disalin langsung dari daftar produk.</span
               >
             </div>
           </div>
@@ -1391,7 +1465,7 @@
       // Opsional: Tempel langsung URL Web App (/exec) dari deployment kode.gs di sini
       // agar langsung aktif untuk semua pengguna tanpa perlu input di menu API.
       const DEFAULT_APPS_SCRIPT_URL =
-        "https://script.google.com/macros/s/AKfycbxG3shCP9OhXBQeR6CaPujbsfAQvUxUC_NdJMo5qGQq_PfEi3dkXbCcr4W6JeaIlBW3kA/exec";
+        "https://script.google.com/macros/s/AKfycbw5N_i9fqsYjh6QIXpn_MDgBouK2VF8OHgNS0P3vmgRIfb-zUG4rk87ZcCS7_RIxRbWCQ/exec";
       const DEFAULT_API_TOKEN = "";
 
       const searchInput = document.getElementById("searchInput");
@@ -1423,6 +1497,7 @@
       const fieldNo = document.getElementById("fieldNo");
       const fieldName = document.getElementById("fieldName");
       const fieldLink = document.getElementById("fieldLink");
+      const fieldKeterangan = document.getElementById("fieldKeterangan");
       const productSubmitBtn = document.getElementById("productSubmitBtn");
 
       const deleteModal = document.getElementById("deleteModal");
@@ -1553,6 +1628,7 @@
         let nameIdx = header.findIndex((h) => h.includes("nama"));
         let linkIdx = header.findIndex((h) => h.includes("link"));
         let noIdx = header.findIndex((h) => h === "no" || h.startsWith("no"));
+        const ketIdx = header.findIndex((h) => h.includes("keterangan"));
 
         if (nameIdx === -1) nameIdx = 1;
         if (linkIdx === -1) linkIdx = 2;
@@ -1572,6 +1648,8 @@
           const name = String(cols[nameIdx] || "").trim();
           const link = normalizeLink(cols[linkIdx]);
           const rawNo = String(cols[noIdx] || "").trim();
+          const keterangan =
+            ketIdx === -1 ? "" : String(cols[ketIdx] || "").trim();
 
           if (!name && !link) continue;
 
@@ -1582,6 +1660,7 @@
             name: name || "(Tanpa Nama)",
             nameLower: (name || "(Tanpa Nama)").toLowerCase(),
             link,
+            keterangan,
           });
         }
 
@@ -1600,6 +1679,7 @@
             name,
             nameLower: name.toLowerCase(),
             link: normalizeLink(item.link),
+            keterangan: String(item.keterangan || "").trim(),
           };
         });
       }
@@ -1797,6 +1877,7 @@
           .map((item) => {
             const highlightedName = highlightText(item.name, tokens);
             const hasLink = Boolean(item.link);
+            const hasKet = Boolean(item.keterangan);
 
             return `
             <div class="list-item">
@@ -1808,6 +1889,7 @@
                     ? `<a class="item-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.link)}</a>`
                     : `<span class="item-link empty">Link Shopee belum tersedia</span>`
                 }
+                ${hasKet ? `<div class="item-ket" title="${escapeHtml(item.keterangan)}">${escapeHtml(item.keterangan)}</div>` : ""}
               </div>
               <div class="item-actions">
                 <button
@@ -1822,6 +1904,21 @@
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                   </svg>
                   <span>${hasLink ? "Copy Link" : "Kosong"}</span>
+                </button>
+                <button
+                  class="btn-copy-ket"
+                  type="button"
+                  data-id="${item.id}"
+                  ${hasKet ? "" : "disabled"}
+                  title="${hasKet ? "Salin keterangan produk" : "Keterangan belum tersedia"}"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="8" y1="13" x2="16" y2="13"/>
+                    <line x1="8" y1="17" x2="14" y2="17"/>
+                  </svg>
+                  <span>${hasKet ? "Copy Keterangan" : "Tanpa Ket."}</span>
                 </button>
                 ${
                   hasLink
@@ -1978,6 +2075,7 @@
         fieldNo.value = "";
         fieldName.value = "";
         fieldLink.value = "";
+        fieldKeterangan.value = "";
         hideAlert(productFormAlert);
         openModal(productModal);
         setTimeout(() => fieldName.focus(), 40);
@@ -1991,6 +2089,7 @@
         fieldNo.value = item.no || "";
         fieldName.value = item.name === "(Tanpa Nama)" ? "" : item.name;
         fieldLink.value = item.link || "";
+        fieldKeterangan.value = item.keterangan || "";
         hideAlert(productFormAlert);
         openModal(productModal);
         setTimeout(() => fieldName.focus(), 40);
@@ -2116,6 +2215,7 @@
 
         const name = fieldName.value.trim();
         const rawLink = fieldLink.value.trim();
+        const keterangan = fieldKeterangan.value.trim();
         const no = fieldNo.value.trim();
 
         if (!name) {
@@ -2140,12 +2240,14 @@
                 no,
                 name,
                 link: rawLink,
+                keterangan,
               }
             : {
                 action: "create",
                 no,
                 name,
                 link: rawLink,
+                keterangan,
               };
 
           const res = await postToAppsScript(payload);
@@ -2319,6 +2421,32 @@
           const id = Number(deleteBtn.dataset.id);
           const item = allItems.find((x) => x.id === id);
           if (item) openDeleteModal(item);
+          return;
+        }
+
+        const ketBtn = e.target.closest(".btn-copy-ket");
+        if (ketBtn) {
+          if (ketBtn.disabled) return;
+          const ketId = Number(ketBtn.dataset.id);
+          const ketItem = allItems.find((x) => x.id === ketId);
+          if (!ketItem || !ketItem.keterangan) return;
+
+          const ketCopied = await copyToClipboard(ketItem.keterangan);
+          if (!ketCopied) {
+            showToast("Gagal menyalin otomatis. Silakan salin manual.");
+            return;
+          }
+
+          const ketLabel = ketBtn.querySelector("span");
+          const ketPrev = ketLabel.textContent;
+          ketBtn.classList.add("copied");
+          ketLabel.textContent = "Tersalin ✓";
+          showToast(`Keterangan "${ketItem.name}" disalin`);
+
+          setTimeout(() => {
+            ketBtn.classList.remove("copied");
+            ketLabel.textContent = ketPrev;
+          }, 1600);
           return;
         }
 
