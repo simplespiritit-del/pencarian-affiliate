@@ -20,7 +20,7 @@ const SHEETS = {
 
 // Tempel URL Web App (/exec) dari deployment kode.gs di sini.
 const DEFAULT_APPS_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbw5N_i9fqsYjh6QIXpn_MDgBouK2VF8OHgNS0P3vmgRIfb-zUG4rk87ZcCS7_RIxRbWCQ/exec";
+  "https://script.google.com/macros/s/AKfycbwRzCAdUFcNJ39P9c220SJsx894xRq5dRKCiSnnGenIlL18B_AsjLBOzpn7kIO7tV95zg/exec";
 // Kunci lama dipertahankan agar pengaturan API yang tersimpan di browser tetap terpakai.
 const CONFIG_KEY = `shopee_affiliate_gas_config_${SHEET_ID}_226446358`;
 
@@ -74,7 +74,13 @@ function toItem(rowIndex, no, name, link, keterangan) {
 
 function normalizeApiItems(items) {
   return (items || []).map((it, i) =>
-    toItem(Number(it.rowIndex), it.no || i + 1, String(it.name || "").trim(), it.link, it.keterangan),
+    toItem(
+      Number(it.rowIndex),
+      it.no || i + 1,
+      String(it.name || "").trim(),
+      it.link,
+      it.keterangan,
+    ),
   );
 }
 
@@ -94,7 +100,11 @@ function assertSheet(json, sheet) {
 
 async function fetchFromAppsScript(sheet) {
   const { url, token } = getApiConfig();
-  const query = new URLSearchParams({ action: "read", sheet: sheet.name, _t: Date.now() });
+  const query = new URLSearchParams({
+    action: "read",
+    sheet: sheet.name,
+    _t: Date.now(),
+  });
   if (token) query.set("token", token);
   const res = await fetch(`${url}?${query}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -197,13 +207,18 @@ async function loadSheet(sheet) {
   }
 }
 
-const SOURCE_LABEL = { api: "API Live", csv: "Live (baca saja)", cache: "Mode Offline (Cache)" };
+const SOURCE_LABEL = {
+  api: "API Live",
+  csv: "Live (baca saja)",
+  cache: "Mode Offline (Cache)",
+};
 
 /* ---------- Kerangka halaman ---------- */
 
 function renderShell(title, subtitle, actions) {
   const links = [["index.html", "Dashboard", "dashboard"]].concat(
     Object.entries(SHEETS).map(([key, s]) => [s.file, s.title, key]),
+    [["linkaffiliatetxt.html", "Cari dari Narasi", "txt"]],
   );
   $("app").innerHTML = `
     <header class="header">
@@ -377,7 +392,9 @@ function initSearchPage(sheet) {
 
   const openModal = (id) => $(id).classList.add("open");
   const closeModals = () =>
-    document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+    document
+      .querySelectorAll(".modal-backdrop")
+      .forEach((m) => m.classList.remove("open"));
 
   function setStatus(type, text) {
     $("statusDot").className = "dot " + type;
@@ -389,12 +406,18 @@ function initSearchPage(sheet) {
     const escaped = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     return text
       .split(new RegExp(`(${escaped.join("|")})`, "gi"))
-      .map((part, i) => (i % 2 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)))
+      .map((part, i) =>
+        i % 2 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part),
+      )
       .join("");
   }
 
   function render() {
-    const tokens = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const tokens = search.value
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
     const list = allItems.filter((item) => {
       if (filter === "has-link" && !item.link) return false;
       if (filter === "no-link" && item.link) return false;
@@ -404,11 +427,13 @@ function initSearchPage(sheet) {
     $("countAll").textContent = allItems.length;
     $("countHas").textContent = withLink;
     $("countNo").textContent = allItems.length - withLink;
-    $("resultCount").textContent = `Menampilkan ${list.length} dari ${allItems.length} produk`;
+    $("resultCount").textContent =
+      `Menampilkan ${list.length} dari ${allItems.length} produk`;
     $("clearBtn").classList.toggle("visible", search.value.length > 0);
 
     if (!list.length) {
-      $("results").innerHTML = `<div class="state-box">${allItems.length ? "Produk tidak ditemukan." : "Belum ada data produk."}</div>`;
+      $("results").innerHTML =
+        `<div class="state-box">${allItems.length ? "Produk tidak ditemukan." : "Belum ada data produk."}</div>`;
       return;
     }
 
@@ -438,8 +463,14 @@ function initSearchPage(sheet) {
 
   function applyItems(items, source) {
     allItems = items;
-    const time = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    setStatus(source === "cache" ? "cache" : "online", `${SOURCE_LABEL[source]} (${time})`);
+    const time = new Date().toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    setStatus(
+      source === "cache" ? "cache" : "online",
+      `${SOURCE_LABEL[source]} (${time})`,
+    );
     render();
   }
 
@@ -453,16 +484,19 @@ function initSearchPage(sheet) {
       canWrite = source === "api";
       $("banner").hidden = canWrite;
       if (!canWrite) {
-        writeBlockReason = apiError && apiError.oldDeployment
-          ? "Perbarui deployment kode.gs dulu (Terapkan > Kelola deployment > Versi baru)."
-          : "Apps Script tidak tersambung: " + (apiError ? apiError.message : "URL belum diatur");
+        writeBlockReason =
+          apiError && apiError.oldDeployment
+            ? "Perbarui deployment kode.gs dulu (Terapkan > Kelola deployment > Versi baru)."
+            : "Apps Script tidak tersambung: " +
+              (apiError ? apiError.message : "URL belum diatur");
         $("banner").textContent = "Mode baca saja. " + writeBlockReason;
       }
       applyItems(items, source);
     } catch (err) {
       setStatus("error", "Gagal memuat");
       writeBlockReason = err.message;
-      $("results").innerHTML = `<div class="state-box">Gagal mengambil data: ${escapeHtml(err.message)}</div>`;
+      $("results").innerHTML =
+        `<div class="state-box">Gagal mengambil data: ${escapeHtml(err.message)}</div>`;
     } finally {
       $("refreshBtn").disabled = false;
     }
@@ -486,7 +520,8 @@ function initSearchPage(sheet) {
   function openProduct(item) {
     if (!canWrite) return showToast(writeBlockReason);
     editing = item;
-    $("productTitle").textContent = `${item ? "Edit" : "Tambah"} Produk (${sheet.title})`;
+    $("productTitle").textContent =
+      `${item ? "Edit" : "Tambah"} Produk (${sheet.title})`;
     $("fNo").value = item ? item.no : "";
     $("fName").value = item && item.name !== "(Tanpa Nama)" ? item.name : "";
     $("fLink").value = item ? item.link : "";
@@ -540,7 +575,9 @@ function initSearchPage(sheet) {
   document.querySelectorAll(".pill").forEach((pill) =>
     pill.addEventListener("click", () => {
       filter = pill.dataset.filter;
-      document.querySelectorAll(".pill").forEach((p) => p.classList.toggle("active", p === pill));
+      document
+        .querySelectorAll(".pill")
+        .forEach((p) => p.classList.toggle("active", p === pill));
       render();
     }),
   );
@@ -548,11 +585,14 @@ function initSearchPage(sheet) {
   $("results").addEventListener("click", async (e) => {
     const button = e.target.closest("button[data-row]");
     if (!button) return;
-    const item = allItems.find((i) => i.rowIndex === Number(button.dataset.row));
+    const item = allItems.find(
+      (i) => i.rowIndex === Number(button.dataset.row),
+    );
     if (!item) return;
 
     if (button.dataset.copy) {
-      if (!(await copy(item[button.dataset.copy]))) return showToast("Gagal menyalin, silakan salin manual.");
+      if (!(await copy(item[button.dataset.copy])))
+        return showToast("Gagal menyalin, silakan salin manual.");
       const label = button.textContent;
       button.classList.add("copied");
       button.textContent = "Tersalin ✓";
@@ -580,9 +620,14 @@ function initSearchPage(sheet) {
       link: $("fLink").value.trim(),
       keterangan: $("fKet").value.trim(),
     };
-    if (!data.name) return showAlert("productAlert", "Nama produk wajib diisi.");
+    if (!data.name)
+      return showAlert("productAlert", "Nama produk wajib diisi.");
     const target = editing
-      ? { action: "update", rowIndex: editing.rowIndex, originalName: editing.name }
+      ? {
+          action: "update",
+          rowIndex: editing.rowIndex,
+          originalName: editing.name,
+        }
       : { action: "create" };
     runWrite($("productSubmit"), "productAlert", { ...target, ...data });
   });
@@ -608,10 +653,19 @@ function initSearchPage(sheet) {
     const token = $("fToken").value.trim();
     showAlert("settingsAlert", "");
     try {
-      const query = new URLSearchParams({ action: "read", sheet: sheet.name, token, _t: Date.now() });
+      const query = new URLSearchParams({
+        action: "read",
+        sheet: sheet.name,
+        token,
+        _t: Date.now(),
+      });
       const res = await fetch(`${url}?${query}`, { cache: "no-store" });
       assertSheet(await res.json(), sheet);
-      showAlert("settingsAlert", `Koneksi ke tab ${sheet.name} berhasil.`, true);
+      showAlert(
+        "settingsAlert",
+        `Koneksi ke tab ${sheet.name} berhasil.`,
+        true,
+      );
     } catch (err) {
       showAlert("settingsAlert", "Koneksi gagal: " + err.message);
     }
@@ -627,19 +681,30 @@ function initSearchPage(sheet) {
     e.preventDefault();
     const url = $("fUrl").value.trim();
     if (url && !/^https:\/\/script\.google\.com\//i.test(url)) {
-      return showAlert("settingsAlert", "URL harus diawali https://script.google.com/");
+      return showAlert(
+        "settingsAlert",
+        "URL harus diawali https://script.google.com/",
+      );
     }
-    localStorage.setItem(CONFIG_KEY, JSON.stringify({ url, token: $("fToken").value.trim() }));
+    localStorage.setItem(
+      CONFIG_KEY,
+      JSON.stringify({ url, token: $("fToken").value.trim() }),
+    );
     closeModals();
     load();
   });
 
-  document.querySelectorAll("[data-close]").forEach((b) =>
-    b.addEventListener("click", () => !busy && closeModals()),
-  );
-  document.querySelectorAll(".modal-backdrop").forEach((m) =>
-    m.addEventListener("click", (e) => e.target === m && !busy && closeModals()),
-  );
+  document
+    .querySelectorAll("[data-close]")
+    .forEach((b) => b.addEventListener("click", () => !busy && closeModals()));
+  document
+    .querySelectorAll(".modal-backdrop")
+    .forEach((m) =>
+      m.addEventListener(
+        "click",
+        (e) => e.target === m && !busy && closeModals(),
+      ),
+    );
 
   document.addEventListener("keydown", (e) => {
     const modalOpen = document.querySelector(".modal-backdrop.open");
@@ -650,7 +715,11 @@ function initSearchPage(sheet) {
         search.value = "";
         render();
       }
-    } else if (e.key === "/" && !modalOpen && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+    } else if (
+      e.key === "/" &&
+      !modalOpen &&
+      !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)
+    ) {
       e.preventDefault();
       search.focus();
     }
@@ -662,6 +731,7 @@ function initSearchPage(sheet) {
 /* ---------- Mulai & PWA ---------- */
 
 if (SHEET) initSearchPage(SHEET);
+else if (PAGE === "txt") initTextPage();
 else initDashboard();
 
 let installPrompt = null;

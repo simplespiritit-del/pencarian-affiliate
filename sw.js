@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shopee-affiliate-pwa-v3';
+const CACHE_NAME = 'shopee-affiliate-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const APP_SHELL = [
   './datalinkasesoris.html',
   './assets/app.css',
   './assets/app.js',
+  './assets/linktxt.js',
+  './linkaffiliatetxt.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
